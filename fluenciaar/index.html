@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FluênciaAR</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; font-family: Arial, Helvetica, sans-serif; }
+  #ui { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px 18px;
+        background: rgba(0,0,0,.65); color: #fff; text-align: center; }
+  #status { font-size: 16px; margin-bottom: 8px; }
+  #speed { display: flex; align-items: center; gap: 10px; justify-content: center; font-size: 15px; }
+  #speed input { flex: 1; max-width: 280px; }
+  #title { position: fixed; top: 0; left: 0; right: 0; z-index: 10; text-align: center; padding: 8px;
+           background: rgba(0,0,0,.45); color: #fff; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="title">FluênciaAR · apoio educativo (não substitui o fonoaudiólogo)</div>
+<div id="ui">
+  <div id="status">Aponte a câmera para um cartão</div>
+  <div id="speed">
+    <span>Velocidade</span>
+    <input id="bpm" type="range" min="30" max="120" value="60">
+    <span id="bpmLabel">60 BPM</span>
+  </div>
+</div>
+
+<a-scene mindar-image="imageTargetSrc: ./targets.mind; maxTrack: 1; uiScanning: yes; uiLoading: yes;"
+         color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights"
+         vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+  <!-- CARTÃO 0: RITMO -->
+  <a-entity id="t0" mindar-image-target="targetIndex: 0">
+    <a-entity class="syl" position="-0.4 0 0.05" ctext="text: O-;  color: #0B3C5D; bg: #ffffff; w: 0.17; h: 0.2; px: 150"></a-entity>
+    <a-entity class="syl" position="-0.2 0 0.05" ctext="text: LÁ; color: #0B3C5D; bg: #ffffff; w: 0.17; h: 0.2; px: 150"></a-entity>
+    <a-entity class="syl" position="0 0 0.05" ctext="text: TU-; color: #0B3C5D; bg: #ffffff; w: 0.17; h: 0.2; px: 150"></a-entity>
+    <a-entity class="syl" position="0.2 0 0.05" ctext="text: DO; color: #0B3C5D; bg: #ffffff; w: 0.17; h: 0.2; px: 150"></a-entity>
+    <a-entity class="syl" position="0.4 0 0.05" ctext="text: BEM; color: #0B3C5D; bg: #ffffff; w: 0.17; h: 0.2; px: 150"></a-entity>
+    <a-sphere pacing position="-0.4 0.2 0.15" radius="0.04" color="#FF6B35"></a-sphere>
+  </a-entity>
+
+  <!-- CARTÃO 1: RESPIRAÇÃO -->
+  <a-entity id="t1" mindar-image-target="targetIndex: 1">
+    <a-sphere breathing position="0 0 0.2" radius="0.2" color="#08A045" opacity="0.85"></a-sphere>
+    <a-entity id="lblIn" position="0 0.45 0.1" ctext="text: INSPIRE; color: #0B6E4F; bg: #ffffff; w: 0.6; h: 0.2; px: 110"></a-entity>
+    <a-entity id="lblOut" position="0 0.45 0.1" visible="false" ctext="text: EXPIRE; color: #B03A00; bg: #ffffff; w: 0.6; h: 0.2; px: 110"></a-entity>
+  </a-entity>
+
+  <!-- CARTÃO 2: PAUSAS -->
+  <a-entity id="t2" mindar-image-target="targetIndex: 2">
+    <a-entity sequence>
+      <a-entity class="seq" position="0 0.4 0.05" ctext="text: Hoje eu quero; color: #5B2A86; bg: #ffffff; w: 0.8; h: 0.15; px: 90"></a-entity>
+      <a-entity class="seq" position="0 0.2 0.05" ctext="text: ⏸ pausa e respira; color: #ffffff; bg: #FF6B35; w: 0.6; h: 0.1; px: 70"></a-entity>
+      <a-entity class="seq" position="0 0 0.05" ctext="text: falar com calma; color: #5B2A86; bg: #ffffff; w: 0.8; h: 0.15; px: 90"></a-entity>
+      <a-entity class="seq" position="0 -0.2 0.05" ctext="text: ⏸ pausa e respira; color: #ffffff; bg: #FF6B35; w: 0.6; h: 0.1; px: 70"></a-entity>
+      <a-entity class="seq" position="0 -0.4 0.05" ctext="text: e ser ouvido; color: #5B2A86; bg: #ffffff; w: 0.8; h: 0.15; px: 90"></a-entity>
+    </a-entity>
+  </a-entity>
+</a-scene>
+
+<script>
+  // ---- Velocidade (BPM) ----
+  window.FLUENCIA_BPM = 60;
+  const slider = document.getElementById('bpm');
+  const label = document.getElementById('bpmLabel');
+  slider.addEventListener('input', () => {
+    window.FLUENCIA_BPM = Number(slider.value);
+    label.textContent = slider.value + ' BPM';
+  });
+
+  // ---- Texto desenhado em canvas (aceita acentos) ----
+  AFRAME.registerComponent('ctext', {
+    schema: {
+      text: { default: '' }, color: { default: '#111111' }, bg: { default: '' },
+      w: { default: 0.3 }, h: { default: 0.15 }, px: { default: 100 }
+    },
+    init: function () {
+      const d = this.data, el = this.el;
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = Math.max(64, Math.round(512 * d.h / d.w));
+      const g = c.getContext('2d');
+      if (d.bg) {
+        const r = 28; g.fillStyle = d.bg; g.beginPath();
+        g.moveTo(r, 0); g.lineTo(c.width - r, 0); g.quadraticCurveTo(c.width, 0, c.width, r);
+        g.lineTo(c.width, c.height - r); g.quadraticCurveTo(c.width, c.height, c.width - r, c.height);
+        g.lineTo(r, c.height); g.quadraticCurveTo(0, c.height, 0, c.height - r);
+        g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0); g.fill();
+      }
+      g.fillStyle = d.color; let fs = Math.round(d.px * (512 / 400));
+      g.font = 'bold ' + fs + 'px Arial, sans-serif';
+      while (g.measureText(d.text).width > c.width * 0.88 && fs > 20) { fs -= 4; g.font = 'bold ' + fs + 'px Arial, sans-serif'; }
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(d.text, c.width / 2, c.height / 2 + 4);
+      const tex = new THREE.CanvasTexture(c);
+      el.setAttribute('geometry', { primitive: 'plane', width: d.w, height: d.h });
+      el.setAttribute('material', { shader: 'flat', transparent: true, side: 'double' });
+      const apply = () => {
+        const mesh = el.getObject3D('mesh');
+        mesh.material.map = tex; mesh.material.needsUpdate = true;
+      };
+      if (el.getObject3D('mesh')) apply(); else el.addEventListener('object3dset', apply, { once: true });
+    }
+  });
+
+  // ---- Cartão RITMO: bolinha pulando entre as sílabas ----
+  AFRAME.registerComponent('pacing', {
+    init: function () { this.t = 0; this.idx = 0; this.syl = null; },
+    tick: function (time, dt) {
+      if (!this.syl) {
+        this.syl = Array.from(document.querySelectorAll('#t0 .syl'));
+        this.xs = this.syl.map(s => s.object3D.position.x);
+      }
+      const n = this.syl.length;
+      this.t += (dt / 1000) * (window.FLUENCIA_BPM / 60);
+      if (this.t >= 1) { this.t -= 1; this.idx = (this.idx + 1) % n; }
+      const a = this.xs[this.idx], b = this.xs[(this.idx + 1) % n];
+      this.el.object3D.position.set(a + (b - a) * this.t, 0.2 + Math.sin(this.t * Math.PI) * 0.12, 0.15);
+      this.syl.forEach((s, i) => s.object3D.scale.setScalar(i === this.idx ? 1.25 : 1));
+    }
+  });
+
+  // ---- Cartão RESPIRAÇÃO: esfera expande (4 s) e contrai (6 s) ----
+  AFRAME.registerComponent('breathing', {
+    tick: function (time) {
+      const cycle = 10000, p = time % cycle, inhale = p < 4000;
+      const k = inhale ? p / 4000 : 1 - (p - 4000) / 6000;
+      const s = 0.5 + 1.0 * (0.5 - 0.5 * Math.cos(Math.PI * k));
+      this.el.object3D.scale.setScalar(s);
+      document.getElementById('lblIn').object3D.visible = inhale;
+      document.getElementById('lblOut').object3D.visible = !inhale;
+    }
+  });
+
+  // ---- Cartão PAUSAS: destaca cada trecho e cada pausa em sequência ----
+  AFRAME.registerComponent('sequence', {
+    tick: function (time) {
+      const items = Array.from(this.el.querySelectorAll('.seq'));
+      const idx = Math.floor(time / 1600) % items.length;
+      items.forEach((it, i) => it.object3D.scale.setScalar(i === idx ? 1.15 : 0.9));
+    }
+  });
+
+  // ---- Mensagem de status ----
+  const names = ['Ritmo: acompanhe a bolinha', 'Respiração: inspire e expire com a esfera', 'Pausas: respire nas pausas'];
+  document.addEventListener('DOMContentLoaded', () => {
+    [0, 1, 2].forEach(i => {
+      const t = document.getElementById('t' + i);
+      t.addEventListener('targetFound', () => { document.getElementById('status').textContent = names[i]; });
+      t.addEventListener('targetLost', () => { document.getElementById('status').textContent = 'Aponte a câmera para um cartão'; });
+    });
+  });
+</script>
+</body>
+</html>
