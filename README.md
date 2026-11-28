@@ -2,8 +2,8 @@
 
 Aplicativo de realidade aumentada que ajuda a treinar técnicas de fluência da fala, usando cartões impressos e a câmera do celular.
 
-- **Autor:** [preencher com o seu nome]
-- **Tipo de projeto:** protótipo acadêmico
+- **Autor:** Leonam Uirley do Nascimento Cassemiro
+- **Tipo de projeto:** Protótipo acadêmico
 - **Disciplina:** Realidade Virtual e Aumentada, UNINTER (orientação do professor Jadson de Araujo Almeida)
 - **Endereço do aplicativo:** https://leonamcassemir0.github.io/fluenciar/fluenciaar/
 
